@@ -1,0 +1,1492 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="BUS DIARY" />
+  <meta name="theme-color" content="#E85D2A" />
+  <title>BUS DIARY - 검단버스</title>
+  <style>
+    :root {
+      --orange: #E85D2A;
+      --orange-bright: #FF6B1A;
+      --orange-soft: #FFF1EB;
+      --am-bg: #FFF5D6;
+      --am-tx: #8A5A00;
+      --pm-bg: #E6F0FF;
+      --pm-tx: #1D4ED8;
+      --off-bg: #FDE8E8;
+      --off-tx: #B42318;
+      --outer-bg: #E5E7EB;
+      --app-bg: #F5F5F7;
+      --card-bg: #FFFFFF;
+      --line: #E5E7EB;
+      --tx: #111827;
+      --sub: #6B7280;
+      --cal-alpha: 1;
+      --slot-alpha: 1;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--outer-bg);
+      color: var(--tx);
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+      overscroll-behavior-y: none;
+    }
+
+    /* 아이폰 13 Pro(390px) 중앙 프레임 */
+    .app {
+      width: 100%;
+      max-width: 390px;
+      min-height: 100vh;
+      min-height: 100dvh;
+      margin: 0 auto;
+      background-color: var(--app-bg);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: calc(74px + env(safe-area-inset-bottom));
+      box-shadow: 0 0 28px rgba(0, 0, 0, 0.1);
+      overflow-x: hidden;
+    }
+
+    /* 공통 상단 헤더 */
+    .app-header {
+      background: var(--card-bg);
+      padding: 14px 16px 12px;
+      border-bottom: 1px solid var(--line);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--orange);
+      letter-spacing: 0.04em;
+    }
+
+    .head-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 3px;
+    }
+
+    .head-left {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+
+    .head-title {
+      font-size: 21px;
+      font-weight: 800;
+      margin: 0;
+      letter-spacing: -0.02em;
+    }
+
+    .head-summary {
+      font-size: 12px;
+      color: var(--sub);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .pill-btn {
+      border: 1px solid var(--line);
+      background: #FFFFFF;
+      color: var(--tx);
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .pill-outline {
+      border: 1.5px solid #E58A7A;
+      color: #C2410C;
+      background: #FFF7F5;
+      border-radius: 999px;
+      padding: 5px 14px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    main {
+      padding: 12px;
+      flex: 1;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: 16px;
+      padding: 14px;
+      border: 1px solid var(--line);
+      margin-bottom: 10px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+    }
+
+    /* 1. 운행 달력 스타일 */
+    .month-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2px 2px 10px;
+    }
+
+    .month-btn {
+      width: 34px;
+      height: 34px;
+      border: 1px solid var(--line);
+      background: #FFFFFF;
+      border-radius: 10px;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--tx);
+      cursor: pointer;
+    }
+
+    .month-title {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .mode-pill-wrap {
+      text-align: center;
+      margin-bottom: 8px;
+    }
+
+    .mode-pill {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--orange-soft);
+      color: var(--orange);
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .dow {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      text-align: center;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--sub);
+      margin-bottom: 6px;
+    }
+
+    .dow div:first-child { color: #DC2626; }
+    .dow div:last-child { color: #2563EB; }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+
+    .day-cell {
+      background: rgba(255, 255, 255, var(--cal-alpha));
+      border: 1px solid #EEF0F3;
+      border-radius: 10px;
+      min-height: 76px;
+      padding: 4px 2px 5px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.08s ease;
+    }
+
+    .day-cell:active { transform: scale(0.96); }
+    .day-cell.muted { opacity: 0.42; background: #FAFAFB; }
+
+    .day-cell.selected {
+      background: var(--orange-bright);
+      border: 2px solid var(--orange-bright);
+      box-shadow: 0 4px 12px rgba(255, 107, 26, 0.28);
+    }
+
+    .day-num {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 3px;
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .num-sun { color: #DC2626; }
+    .num-sat { color: #2563EB; }
+
+    .day-cell.selected .day-num,
+    .day-cell.selected .num-sun,
+    .day-cell.selected .num-sat,
+    .day-cell.selected .route-tag,
+    .day-cell.selected .turn-lg,
+    .day-cell.selected .time-sm {
+      color: #FFFFFF;
+    }
+
+    .bell-icon {
+      width: 10px;
+      height: 10px;
+      color: var(--orange-bright);
+      flex-shrink: 0;
+    }
+
+    .day-cell.selected .bell-icon { color: #FFFFFF; }
+
+    .route-tag {
+      font-size: 9px;
+      font-weight: 800;
+      color: #111827;
+      margin-top: 2px;
+      letter-spacing: -0.02em;
+    }
+
+    .turn-lg {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #111827;
+      margin-top: 2px;
+      line-height: 1;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 92%;
+      border-radius: 5px;
+      padding: 2px 1px;
+      font-size: 9.5px;
+      font-weight: 800;
+      margin-top: 3px;
+      letter-spacing: -0.03em;
+      white-space: nowrap;
+      opacity: var(--slot-alpha);
+    }
+
+    .b-am { background: var(--am-bg); color: var(--am-tx); }
+    .b-pm { background: var(--pm-bg); color: var(--pm-tx); }
+    .b-off {
+      background: var(--off-bg);
+      color: var(--off-tx);
+      padding: 4px 2px;
+      margin-top: 10px;
+      font-size: 10px;
+      opacity: 1;
+    }
+
+    .day-cell.selected .b-off {
+      background: #FFFFFF;
+      color: var(--off-tx);
+    }
+
+    .time-sm {
+      font-size: 9.5px;
+      font-weight: 700;
+      color: #374151;
+      margin-top: 2px;
+      letter-spacing: -0.02em;
+    }
+
+    .legend {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--sub);
+      margin-top: 10px;
+    }
+
+    .dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-right: 4px;
+      vertical-align: middle;
+    }
+
+    /* 2. 근무표 스타일 */
+    .name-title {
+      font-size: 30px;
+      font-weight: 800;
+      margin: 4px 0 12px;
+      letter-spacing: -0.02em;
+    }
+
+    .info-box {
+      background: #DCE6F2;
+      color: #263238;
+      border-radius: 12px;
+      padding: 13px 14px;
+      font-size: 14px;
+      line-height: 1.45;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+
+    .today-card {
+      border: 2px dashed var(--orange);
+      border-radius: 14px;
+      background: #FFFFFF;
+      padding: 18px 14px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 18px;
+      position: relative;
+    }
+
+    .today-tag {
+      position: absolute;
+      top: -11px;
+      left: 14px;
+      background: var(--orange);
+      color: #FFFFFF;
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 2px 10px;
+      border-radius: 6px;
+    }
+
+    .today-date {
+      text-align: center;
+      min-width: 68px;
+      border-right: 1px solid #F1F5F9;
+      padding-right: 12px;
+    }
+
+    .today-date .md { font-size: 20px; font-weight: 800; }
+    .today-date .dow-tx { font-size: 13px; color: var(--sub); font-weight: 700; margin-top: 2px; }
+    .today-status { flex: 1; text-align: center; font-size: 15px; color: #6B7280; font-weight: 700; }
+
+    .sec-label { font-size: 14px; font-weight: 800; margin-bottom: 8px; color: #374151; }
+
+    .search-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+      margin-bottom: 14px;
+    }
+
+    .search-btn {
+      border: 1px solid #E5E7EB;
+      background: #E5E7EB;
+      color: #111827;
+      border-radius: 12px;
+      padding: 13px 2px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      width: 100%;
+      border: none;
+      background: var(--orange);
+      color: #FFFFFF;
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-bottom: 10px;
+    }
+
+    .action-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn-gray {
+      border: 1px solid var(--line);
+      background: #E5E7EB;
+      color: #111827;
+      border-radius: 12px;
+      padding: 13px 8px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* 3. 시간표 스타일 */
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .chip-btn {
+      border: 1px solid var(--line);
+      background: #FFFFFF;
+      color: var(--sub);
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .chip-btn.active {
+      background: var(--orange);
+      color: #FFFFFF;
+      border-color: var(--orange);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .tt-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    .tt-table th, .tt-table td {
+      border-bottom: 1px solid #EEF0F3;
+      padding: 8px 4px;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .tt-table th {
+      color: var(--sub);
+      font-weight: 800;
+      background: #F9FAFB;
+    }
+
+    /* 4. 설정 스타일 */
+    .route-box {
+      background: #F9FAFB;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 8px;
+    }
+
+    .route-chip-static {
+      background: #FDECE6;
+      color: #C2410C;
+      font-weight: 800;
+      font-size: 12.5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .list-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 13px 2px;
+      border-bottom: 1px solid #F1F5F9;
+      font-size: 14.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .list-row:last-child { border-bottom: none; }
+    .muted-val { color: var(--sub); font-size: 13px; font-weight: 600; }
+
+    select.inline-sel {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 13px;
+      font-weight: 700;
+      background: #FFFFFF;
+      color: var(--tx);
+    }
+
+    .scale-label {
+      font-size: 14px;
+      font-weight: 800;
+      margin: 14px 0 8px;
+    }
+
+    .scale-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 5px;
+    }
+
+    .scale-btn {
+      border: 1px solid var(--line);
+      background: #F9FAFB;
+      border-radius: 10px;
+      padding: 9px 2px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--tx);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      line-height: 1.2;
+    }
+
+    .scale-btn.active {
+      border: 2px solid var(--orange);
+      color: var(--orange);
+      background: var(--orange-soft);
+    }
+
+    .scale-bar {
+      width: 76%;
+      height: 5px;
+      border-radius: 999px;
+      background: #E5A996;
+    }
+
+    .scale-bar.dual {
+      background: linear-gradient(90deg, #F3C64F 50%, #5B8DEF 50%);
+    }
+
+    .switch {
+      width: 52px;
+      height: 30px;
+      border-radius: 999px;
+      background: #D1D5DB;
+      position: relative;
+      cursor: pointer;
+      border: none;
+      padding: 0;
+      transition: 0.2s;
+      flex-shrink: 0;
+    }
+
+    .switch.on { background: var(--orange); }
+
+    .switch::after {
+      content: "";
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      transition: 0.2s;
+    }
+
+    .switch.on::after { left: 25px; }
+
+    .switch-tag {
+      font-size: 11px;
+      color: #FFFFFF;
+      font-weight: 800;
+      position: absolute;
+      left: 8px;
+      top: 8px;
+      display: none;
+    }
+
+    .switch.on .switch-tag { display: block; }
+
+    .help-note {
+      font-size: 12px;
+      color: var(--sub);
+      line-height: 1.45;
+      margin-top: 8px;
+    }
+
+    /* 하단 4탭 네비게이션 */
+    .tabs {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 390px;
+      background: rgba(255, 255, 255, 0.97);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-top: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 9px 4px calc(9px + env(safe-area-inset-bottom));
+      z-index: 30;
+    }
+
+    .tab {
+      position: relative;
+      border: none;
+      background: transparent;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--sub);
+      cursor: pointer;
+      padding: 5px 2px;
+    }
+
+    .tab.active {
+      color: var(--tx);
+      font-weight: 800;
+    }
+
+    .tab.active::before {
+      content: "";
+      position: absolute;
+      top: -3px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--orange);
+    }
+
+    /* 바텀시트 & 모달 */
+    .sheet-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
+    }
+
+    .sheet-bg.open { display: flex; }
+
+    .sheet {
+      width: 100%;
+      max-width: 390px;
+      background: #F5F5F7;
+      border-radius: 22px 22px 0 0;
+      padding: 12px 16px calc(22px + env(safe-area-inset-bottom));
+      max-height: 78vh;
+      overflow-y: auto;
+    }
+
+    .handle {
+      width: 42px;
+      height: 4px;
+      border-radius: 999px;
+      background: #D1D5DB;
+      margin: 0 auto 12px;
+    }
+
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 60;
+      padding: 16px;
+    }
+
+    .modal-bg.open { display: flex; }
+
+    .modal-card {
+      background: #F5F5F7;
+      width: 100%;
+      max-width: 360px;
+      max-height: 86vh;
+      overflow-y: auto;
+      border-radius: 18px;
+      padding: 16px;
+    }
+
+    input.field {
+      width: 100%;
+      border: 1.5px solid #D1D5DB;
+      border-radius: 12px;
+      padding: 12px 13px;
+      font-size: 15px;
+      background: #FFFFFF;
+      color: var(--tx);
+      margin-bottom: 10px;
+      outline: none;
+    }
+
+    input.field:focus { border-color: var(--orange); }
+
+    .pick-row {
+      background: #FFFFFF;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 11px 12px;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .mode-card {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 13px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      background: #FFFFFF;
+    }
+
+    .mode-card.active {
+      border: 2px solid var(--orange);
+      background: var(--orange-soft);
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(80px + env(safe-area-inset-bottom));
+      transform: translateX(-50%) translateY(10px);
+      background: #111827;
+      color: #FFFFFF;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      z-index: 80;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- 상단 헤더 -->
+    <header class="app-header" id="appHeader">
+      <div class="brand">BUS DIARY · <span id="hdrCompany">검단버스</span></div>
+      <div class="head-row">
+        <div class="head-left">
+          <h1 class="head-title" id="hdrTitle">운행 달력</h1>
+          <div class="head-summary" id="hdrSummary">근무 18일 · 휴무 4일</div>
+        </div>
+        <button type="button" class="pill-btn" id="hdrSettingBtn" onclick="switchTab('settings')">설정</button>
+      </div>
+    </header>
+
+    <main>
+      <!-- 1. 운행 달력 -->
+      <section id="view-calendar">
+        <div class="card">
+          <div class="month-bar">
+            <button type="button" class="month-btn" onclick="showToast('2026년 12월 기준 화면입니다.')">&lsaquo;</button>
+            <div class="month-title">2026년 12월</div>
+            <button type="button" class="month-btn" onclick="showToast('2026년 12월 기준 화면입니다.')">&rsaquo;</button>
+          </div>
+          <div class="mode-pill-wrap">
+            <span class="mode-pill" id="modeBadge">예비 기사 모드</span>
+          </div>
+          <div class="dow">
+            <div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div>
+          </div>
+          <div class="cal-grid" id="calGrid"></div>
+          <div class="legend">
+            <span><i class="dot" style="background:#D1D5DB"></i>지난 근무</span>
+            <span><i class="dot" style="background:var(--orange-bright)"></i>앞으로 근무</span>
+            <span><i class="dot" style="background:#F87171"></i>휴무·연차</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. 근무표 -->
+      <section id="view-duty" class="hidden">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+          <span class="pill-outline">근무표</span>
+          <span style="font-size:15px;font-weight:700;cursor:pointer;" onclick="switchTab('settings')">설정</span>
+        </div>
+
+        <div class="name-title" id="dutyDriverName">조병환</div>
+        <div class="info-box">먼저 연락처(사진·엑셀·PDF)를 넣고,<br>그다음 승무명령서 이미지를 넣으세요.</div>
+
+        <div class="today-card">
+          <div class="today-tag">오늘</div>
+          <div class="today-date">
+            <div class="md">12/18</div>
+            <div class="dow-tx">금요일</div>
+          </div>
+          <div class="today-status" id="todayStatus">근무표 없음</div>
+        </div>
+
+        <div class="sec-label">검색</div>
+        <div class="search-grid">
+          <button type="button" class="search-btn" onclick="openSearchSheet('worker')">근무자</button>
+          <button type="button" class="search-btn" onclick="openSearchSheet('car')">차량번호</button>
+          <button type="button" class="search-btn" onclick="openSearchSheet('route')">노선</button>
+          <button type="button" class="search-btn" onclick="openSearchSheet('rest')">쉬는 차</button>
+        </div>
+
+        <button type="button" class="btn-primary" onclick="showToast('출력용 이미지가 생성되었습니다.')">출력용 이미지 만들기</button>
+        <div class="action-grid">
+          <button type="button" class="btn-gray" onclick="document.getElementById('cmdFile').click()">승무명령서 넣기</button>
+          <button type="button" class="btn-gray" onclick="document.getElementById('ctFile').click()">연락처 넣기</button>
+        </div>
+        <input type="file" id="cmdFile" accept="image/*" multiple style="display:none" onchange="handleUpload('승무명령서', this.files)" />
+        <input type="file" id="ctFile" accept="image/*,.xlsx,.xls,.csv,.pdf" style="display:none" onchange="handleUpload('연락처', this.files)" />
+      </section>
+
+      <!-- 3. 시간표 -->
+      <section id="view-timetable" class="hidden">
+        <div class="card">
+          <div class="chip-row" id="routeBtns"></div>
+          <div style="font-size:12px;font-weight:700;color:var(--sub);margin-bottom:8px;" id="ttSubtitle"></div>
+          <div class="table-wrap">
+            <table class="tt-table">
+              <thead>
+                <tr>
+                  <th>회차</th>
+                  <th>출발</th>
+                  <th>회차시간</th>
+                  <th>종료</th>
+                  <th>휴식</th>
+                </tr>
+              </thead>
+              <tbody id="ttBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. 설정 -->
+      <section id="view-settings" class="hidden">
+        <div class="card">
+          <div class="route-box">
+            <div style="font-size:12px;color:var(--sub);font-weight:700;">담당 노선</div>
+            <div style="font-size:20px;font-weight:800;margin-top:2px;" id="settingsModeTitle">예비 기사</div>
+            <div class="chip-row" style="margin-top:10px;margin-bottom:0;" id="settingsRouteChips"></div>
+          </div>
+
+          <div class="list-row" onclick="openModal('modeModal')">
+            <span>담당 노선 변경</span>
+            <span class="muted-val">&rsaquo;</span>
+          </div>
+          <div class="list-row" onclick="showToast('그룹별 알람시간: 그룹마다 다름')">
+            <span>그룹별 알람시간</span>
+            <span class="muted-val">그룹마다 다름 &rsaquo;</span>
+          </div>
+          <div class="list-row">
+            <span>오후순번 표시형식</span>
+            <select class="inline-sel" id="pmOrderSelect" onchange="savePref('pmOrder', this.value)">
+              <option value="오전에 이어서">오전에 이어서</option>
+              <option value="1회부터 다시">1회부터 다시</option>
+            </select>
+          </div>
+
+          <div class="scale-label">날짜칸 색 진하기</div>
+          <div class="scale-grid" id="calScaleGrid"></div>
+
+          <div class="scale-label">오전·오후 색 진하기</div>
+          <div class="scale-grid" id="slotScaleGrid"></div>
+
+          <div class="list-row" onclick="openModal('dutyModal')">
+            <span>근무표 설정</span>
+            <span class="muted-val">내 이름·연락처 &rsaquo;</span>
+          </div>
+
+          <div class="list-row">
+            <span>기상알람</span>
+            <button type="button" class="switch on" id="swWake" onclick="toggleSwitch('wake', this)"><span class="switch-tag">켬</span></button>
+          </div>
+          <div class="list-row">
+            <span>첫차·막차 알람</span>
+            <button type="button" class="switch on" id="swEdge" onclick="toggleSwitch('edge', this)"><span class="switch-tag">켬</span></button>
+          </div>
+          <div class="list-row">
+            <span>알람 음량</span>
+            <select class="inline-sel" id="alarmVolSelect" onchange="savePref('alarmVol', this.value)">
+              <option value="점점 크게">점점 크게</option>
+              <option value="보통">보통</option>
+              <option value="크게">크게</option>
+            </select>
+          </div>
+          <div class="list-row">
+            <span>운행 음성 안내</span>
+            <button type="button" class="switch on" id="swVoice" onclick="toggleSwitch('voice', this)"><span class="switch-tag">켬</span></button>
+          </div>
+
+          <div style="padding:10px 2px;border-bottom:1px solid #F1F5F9;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <span style="font-size:14.5px;font-weight:600;">안내 음성 크기</span>
+              <div style="display:flex;gap:6px;align-items:center;">
+                <select class="inline-sel" id="voicePctSelect" onchange="savePref('voicePct', this.value)">
+                  <option value="60%">60%</option>
+                  <option value="80%">80%</option>
+                  <option value="100%">100%</option>
+                </select>
+                <button type="button" class="btn-gray" style="padding:7px 11px;font-size:12.5px;" onclick="showToast('안내 음성 미리듣기 재생')">들어보기</button>
+              </div>
+            </div>
+            <div class="help-note">시간표가 새로 나오면 음성 안내를 꺼 주세요. 시간표에 맞춰 운행 시간을 업데이트하기까지 며칠 걸릴 수 있습니다.</div>
+          </div>
+
+          <div class="list-row" onclick="showToast('필수 권한 1개 확인이 필요합니다.')">
+            <span>권한 확인</span>
+            <span class="muted-val">필수 1개 필요 &rsaquo;</span>
+          </div>
+          <div class="list-row" onclick="showToast('Safari 공유 → 홈 화면에 추가를 이용하세요.')">
+            <span>위젯 추가</span>
+            <span class="muted-val">홈 화면에 있음 &rsaquo;</span>
+          </div>
+          <div class="list-row" onclick="showToast('개인정보처리방침 안내')">
+            <span>개인정보처리방침</span>
+            <span class="muted-val">&rsaquo;</span>
+          </div>
+          <div class="list-row" onclick="showToast('오픈소스 라이선스 안내')">
+            <span>오픈소스 라이선스</span>
+            <span class="muted-val">&rsaquo;</span>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 하단 4탭 -->
+    <nav class="tabs" aria-label="하단 메뉴">
+      <button type="button" class="tab active" data-tab="calendar" onclick="switchTab('calendar')">운행 달력</button>
+      <button type="button" class="tab" data-tab="duty" onclick="switchTab('duty')">근무표</button>
+      <button type="button" class="tab" data-tab="timetable" onclick="switchTab('timetable')">시간표</button>
+      <button type="button" class="tab" data-tab="settings" onclick="switchTab('settings')">설정</button>
+    </nav>
+  </div>
+
+  <!-- 근무표 검색 바텀시트 -->
+  <div class="sheet-bg" id="searchSheetBg" onclick="if(event.target===this)closeSearchSheet()">
+    <div class="sheet">
+      <div class="handle"></div>
+      <div style="font-size:20px;font-weight:800;margin-bottom:4px;" id="sheetTitle">근무자</div>
+      <div style="font-size:13.5px;color:var(--sub);margin-bottom:12px;" id="sheetSub">이름을 넣고 고르면 그 사람의 근무표를 봅니다</div>
+      <input type="text" class="field" id="sheetInput" placeholder="이름" oninput="renderSearchMatches()" />
+      <button type="button" class="btn-gray" style="width:100%;margin-bottom:10px;" onclick="closeSearchSheet()">닫기</button>
+      <div id="sheetList"></div>
+    </div>
+  </div>
+
+  <!-- 담당 노선 변경 모달 -->
+  <div class="modal-bg" id="modeModal" onclick="if(event.target===this)closeModal('modeModal')">
+    <div class="modal-card">
+      <div style="font-size:18px;font-weight:800;margin-bottom:10px;">담당 노선 변경</div>
+      <div class="mode-card" id="cardFixed" onclick="selectMode('fixed')">
+        <div style="font-weight:800;font-size:14.5px;">고정 기사</div>
+        <div style="font-size:12px;color:var(--sub);margin-top:3px;">노선 한 개만 운행합니다. 순번(①~④)과 오전/오후 중심으로 표시합니다.</div>
+      </div>
+      <div class="mode-card" id="cardSpare" onclick="selectMode('spare')">
+        <div style="font-weight:800;font-size:14.5px;">예비 기사</div>
+        <div style="font-size:12px;color:var(--sub);margin-top:3px;">여러 노선을 운행합니다. 노선·순번·출발시각 중심으로 표시합니다.</div>
+      </div>
+      <div style="font-size:12.5px;font-weight:800;margin:10px 0 6px;">회사 이름</div>
+      <input type="text" class="field" id="companyInput" value="검단버스" />
+      <button type="button" class="btn-primary" onclick="applyModeModal()">저장하기</button>
+      <button type="button" class="btn-gray" style="width:100%;" onclick="closeModal('modeModal')">취소</button>
+    </div>
+  </div>
+
+  <!-- 근무표 설정 모달 (내 이름·연락처) -->
+  <div class="modal-bg" id="dutyModal" onclick="if(event.target===this)closeModal('dutyModal')">
+    <div class="modal-card">
+      <div style="font-size:18px;font-weight:800;margin-bottom:10px;">근무표 설정</div>
+      <div class="card">
+        <div style="font-weight:800;font-size:14px;margin-bottom:8px;">내 이름 바꾸기</div>
+        <input type="text" class="field" id="nameInput" value="조병환" />
+        <button type="button" class="btn-primary" style="margin-bottom:0;" onclick="saveDriverName()">이름바꾸기</button>
+      </div>
+      <div class="card">
+        <div style="font-weight:800;font-size:14px;margin-bottom:4px;">연락처</div>
+        <div class="muted-val">예비기사 31명 등록됨</div>
+      </div>
+      <div class="card">
+        <div style="font-weight:800;font-size:14px;margin-bottom:4px;">이름 고치기</div>
+        <div class="help-note" style="margin-top:0;margin-bottom:8px;">사진을 잘못 읽어 틀린 이름으로 저장된 동료 이름을 바른 이름으로 바꿉니다.</div>
+        <input type="text" class="field" placeholder="이름 찾기" style="margin-bottom:4px;" />
+        <div class="muted-val">고칠 이름이 없습니다.</div>
+      </div>
+      <div class="card">
+        <div style="font-weight:800;font-size:14px;margin-bottom:4px;">근무표 넣은 기록</div>
+        <div class="muted-val" id="uploadLogText">아직 근무표 넣은 기록이 없습니다.</div>
+      </div>
+      <div class="card">
+        <div style="font-weight:800;font-size:14px;margin-bottom:4px;">기억한 고침</div>
+        <div class="help-note" style="margin-top:0;">기억한 고침이 없습니다. 확인 화면에서 고친 값으로 저장한 칸이 여기에 쌓입니다.</div>
+      </div>
+      <button type="button" class="btn-gray" style="width:100%;" onclick="closeModal('dutyModal')">닫기</button>
+    </div>
+  </div>
+
+  <div id="toastBox" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    // 안전 localStorage 래퍼
+    function safeGet(key, fallback) {
+      try {
+        const val = localStorage.getItem(key);
+        return val !== null ? val : fallback;
+      } catch (_e) {
+        return fallback;
+      }
+    }
+
+    function safeSet(key, val) {
+      try {
+        localStorage.setItem(key, String(val));
+      } catch (_e) {}
+    }
+
+    const BELL_SVG = '<svg class="bell-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 22a2.2 2.2 0 0 0 2.1-1.6h-4.2A2.2 2.2 0 0 0 12 22zm7-6v-5a7 7 0 0 0-5.5-6.83V3.5a1.5 1.5 0 0 0-3 0v.67A7 7 0 0 0 5 11v5l-2 2v1h18v-1l-2-2z"/></svg>';
+
+    const SETTINGS_ROUTES = ['e음11', 'e음21', 'e음82', 'e음84', 'e음88', '9701', '8801', '9903'];
+
+    const SCALES = [
+      { label: '아주<br>연하게', alpha: 0.45 },
+      { label: '연하게', alpha: 0.7 },
+      { label: '보통', alpha: 1.0 },
+      { label: '진하게', alpha: 1.0 },
+      { label: '아주<br>진하게', alpha: 1.0 }
+    ];
+
+    // 예비기사 31명 명부
+    const SPARE_DRIVERS = [
+      ['김상진', '2930'], ['김승범', '7570'], ['김승훈', '6300'], ['김영래', '3667'], ['김으뜸', '7382'],
+      ['김준제', '2017'], ['김형준', '6601'], ['남국진', '3288'], ['문진호', '9669'], ['민병관', '8203'],
+      ['박룡철', '5363'], ['박성수', '1449'], ['박윤재', '5379'], ['성준현', '1079'], ['손세일', '8269'],
+      ['안준혁', '7874'], ['오인준', '8118'], ['이규진', '8933'], ['이은희', '6955'], ['이준용', '3249'],
+      ['이진현', '0155'], ['이태현', '7829'], ['이형국', '3622'], ['임시환', '4087'], ['조병환', '8002'],
+      ['최진수', '4028'], ['한문교', '7104'], ['한상진', '7534'], ['현철', '9653'], ['박지용', '9182'],
+      ['정경한', '1572']
+    ];
+
+    // 8개 노선 PDF 기준 대표 회차 시간표
+    const TIMETABLES = {
+      'e음11': {
+        sub: 'e음11번 · 오전 1번 (3대)',
+        rows: [
+          ['1회', '5:30', '5:48', '6:05', '-'],
+          ['2회', '6:05', '6:23', '6:40', '0:15'],
+          ['3회', '6:55', '7:15', '7:35', '-'],
+          ['4회', '7:35', '7:58', '8:20', '0:30(DPF)'],
+          ['5회', '8:50', '9:10', '9:30', '-'],
+          ['6회', '9:30', '9:50', '10:10', '0:35(식사)']
+        ]
+      },
+      'e음21': {
+        sub: 'e음21번 · 오전 1번 (2대)',
+        rows: [
+          ['1회', '5:30', '5:48', '6:05', '0:10'],
+          ['2회', '6:15', '6:35', '6:55', '-'],
+          ['3회', '6:55', '7:18', '7:40', '0:30(DPF)'],
+          ['4회', '8:10', '8:33', '8:55', '0:05']
+        ]
+      },
+      'e음82': {
+        sub: 'e음82번 · 오전 1번 (2대)',
+        rows: [
+          ['1회', '5:00', '5:25', '5:50', '0:10'],
+          ['2회', '6:00', '6:25', '6:50', '0:05'],
+          ['3회', '7:00', '7:33', '8:05', '0:10'],
+          ['4회', '8:10', '8:40', '9:10', '0:10']
+        ]
+      },
+      'e음84': {
+        sub: 'e음84번 · 오전 1번 (2대)',
+        rows: [
+          ['1회', '5:30', '5:55', '6:20', '0:10'],
+          ['2회', '6:30', '6:55', '7:20', '0:10'],
+          ['3회', '7:30', '7:58', '8:25', '0:10'],
+          ['4회', '8:35', '9:03', '9:30', '0:10']
+        ]
+      },
+      '88': {
+        sub: '88번 · 평일 오전 1번 (6대)',
+        rows: [
+          ['1회', '5:00', '6:20', '7:40', '0:20'],
+          ['2회', '8:00', '9:25', '10:50', '0:35(식사)'],
+          ['3회', '11:25', '12:45', '14:05', '퇴근']
+        ]
+      },
+      '8801': {
+        sub: '8801번 · 평일 오전 1번 (6대)',
+        rows: [
+          ['1회', '5:20', '6:05', '6:50', '0:25'],
+          ['2회', '7:15', '8:07', '9:00', '0:20'],
+          ['3회', '9:20', '10:07', '10:55', '0:30(식사)'],
+          ['4회', '11:25', '12:12', '13:00', '0:25']
+        ]
+      },
+      '9701': {
+        sub: '9701번 · 평일 오전 1번 (6대 · 계양역 출발)',
+        rows: [
+          ['1회', '5:20', '5:48', '6:15', '0:15'],
+          ['2회', '6:30', '7:33', '8:35', '0:25'],
+          ['3회', '9:00', '9:58', '10:55', '0:40'],
+          ['4회', '11:35', '12:33', '13:30', '1:20']
+        ]
+      },
+      '9903': {
+        sub: '9903번 · 평일 오전 1번 (8대 · 신안인스빌 출발)',
+        rows: [
+          ['1회', '5:00', '5:20', '5:40', '0:20'],
+          ['2회', '6:00', '6:48', '7:35', '0:20'],
+          ['3회', '7:55', '8:45', '9:35', '0:25'],
+          ['4회', '10:00', '10:50', '11:40', '0:30(식사)']
+        ]
+      }
+    };
+
+    // 예비기사 2026년 12월 일정 (근무 18일 · 휴무 4일)
+    const SPARE_CAL = {
+      1: { r: '9903', t: '오후', s: '⑩', tm: '13:40' },
+      2: { r: 'e음88', t: '오후', s: '⑪', tm: '15:30' },
+      3: { r: 'e음11', t: '오후', s: '③', tm: '16:20' },
+      4: { off: true },
+      5: { off: true },
+      6: { r: '9701', t: '오후', s: '⑥', tm: '13:35' },
+      7: { r: 'e음21', t: '오전', s: '④', tm: '8:10' },
+      8: { r: 'e음82', t: '오후', s: '⑥', tm: '20:20' },
+      9: { r: 'e음84', t: '오후', s: '⑤', tm: '19:25' },
+      10: { r: '8801', t: '오전', s: '⑤', tm: '6:40' },
+      11: { r: '9903', t: '오후', s: '⑧', tm: '13:30' },
+      12: { off: true },
+      13: { r: 'e음88', t: '오전', s: '③', tm: '6:20' },
+      14: { r: '9701', t: '오전', s: '②', tm: '5:40' },
+      15: { r: 'e음11', t: '오전', s: '①', tm: '5:30' },
+      16: { r: '9903', t: '오전', s: '⑥', tm: '5:30' },
+      17: { r: '8801', t: '오후', s: '⑤', tm: '14:05' },
+      18: { off: true },
+      19: { r: '9701', t: '오전', s: '③', tm: '5:00' },
+      20: { r: 'e음21', t: '오전', s: '②', tm: '6:15' },
+      21: { r: '9903', t: '오전', s: '⑦', tm: '5:40' },
+      22: { r: 'e음82', t: '오전', s: '②', tm: '6:30' }
+    };
+
+    // 고정기사 2026년 12월 일정 (근무 18일 · 휴무 8일)
+    const FIXED_CAL = {
+      1: { t: '오후', s: '①', tm: '13:45' },
+      2: { t: '오후', s: '④', tm: '14:45' },
+      3: { t: '오후', s: '③', tm: '14:25' },
+      4: { t: '오후', s: '②', tm: '14:05' },
+      5: { t: '오후', s: '①', tm: '13:55' },
+      6: { off: true },
+      7: { t: '오전', s: '①', tm: '5:30' },
+      8: { t: '오전', s: '④', tm: '6:30' },
+      9: { t: '오전', s: '③', tm: '6:10' },
+      10: { t: '오전', s: '②', tm: '5:50' },
+      11: { t: '오전', s: '①', tm: '5:30' },
+      12: { off: true },
+      13: { off: true },
+      14: { t: '오후', s: '④', tm: '14:45' },
+      15: { t: '오후', s: '③', tm: '14:25' },
+      16: { t: '오후', s: '②', tm: '14:05' },
+      17: { t: '오후', s: '①', tm: '13:45' },
+      18: { off: true },
+      19: { t: '오전', s: '③', tm: '6:10' },
+      20: { t: '오전', s: '②', tm: '5:50' },
+      21: { t: '오전', s: '③', tm: '6:10' },
+      22: { t: '오전', s: '②', tm: '5:50' },
+      23: { off: true },
+      24: { off: true },
+      30: { off: true },
+      31: { off: true }
+    };
+
+    const state = {
+      mode: safeGet('bd_mode', 'spare'),
+      pendingMode: safeGet('bd_mode', 'spare'),
+      company: safeGet('bd_company', '검단버스'),
+      driverName: safeGet('bd_driverName', '조병환'),
+      calScale: Number(safeGet('bd_calScale', '2')),
+      slotScale: Number(safeGet('bd_slotScale', '2')),
+      pmOrder: safeGet('bd_pmOrder', '오전에 이어서'),
+      alarmVol: safeGet('bd_alarmVol', '점점 크게'),
+      voicePct: safeGet('bd_voicePct', '60%'),
+      selectedDay: safeGet('bd_mode', 'spare') === 'spare' ? 11 : 13,
+      route: 'e음11',
+      searchMode: 'worker'
+    };
+
+    function showToast(msg) {
+      const el = document.getElementById('toastBox');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(function () { el.classList.remove('show'); }, 1800);
+    }
+
+    function switchTab(tab) {
+      ['calendar', 'duty', 'timetable', 'settings'].forEach(function (t) {
+        document.getElementById('view-' + t).classList.toggle('hidden', t !== tab);
+        document.querySelector('.tab[data-tab="' + t + '"]').classList.toggle('active', t === tab);
+      });
+      const titles = { calendar: '운행 달력', duty: '근무표', timetable: '시간표', settings: '설정' };
+      document.getElementById('hdrTitle').textContent = titles[tab];
+      document.getElementById('hdrSettingBtn').classList.toggle('hidden', tab === 'settings');
+      document.getElementById('hdrSummary').classList.toggle('hidden', tab !== 'calendar');
+      if (tab === 'calendar') renderCalendar();
+      if (tab === 'timetable') renderTimetable();
+      if (tab === 'settings') renderSettings();
+    }
+
+    function renderCalendar() {
+      const isSpare = state.mode === 'spare';
+      const data = isSpare ? SPARE_CAL : FIXED_CAL;
+      document.getElementById('hdrCompany').textContent = state.company;
+      document.getElementById('modeBadge').textContent = isSpare ? '예비 기사 모드' : '고정 기사 모드';
+      document.getElementById('hdrSummary').textContent = isSpare ? '근무 18일 · 휴무 4일' : '근무 18일 · 휴무 8일';
+
+      const grid = document.getElementById('calGrid');
+      const cells = [];
+
+      // 앞칸: 11/29(일), 11/30(월) 휴무
+      [29, 30].forEach(function (d, i) {
+        cells.push(
+          '<div class="day-cell muted">' +
+          '<div class="day-num"><span class="' + (i === 0 ? 'num-sun' : '') + '">' + d + '</span></div>' +
+          '<span class="badge b-off">휴무</span>' +
+          '</div>'
+        );
+      });
+
+      for (let d = 1; d <= 31; d++) {
+        const info = data[d] || {};
+        const dow = (d + 1) % 7;
+        const numCls = (dow === 0 || d === 25) ? 'num-sun' : (dow === 6 ? 'num-sat' : '');
+        const selCls = d === state.selectedDay ? 'selected' : '';
+        const showBell = !info.off && info.t && d >= 14 && d <= 22;
+
+        let body = '';
+        if (info.off) {
+          body = '<span class="badge b-off">휴무</span>';
+        } else if (info.t) {
+          const bCls = info.t === '오전' ? 'b-am' : 'b-pm';
+          if (isSpare) {
+            body =
+              '<div class="route-tag">' + info.r + '</div>' +
+              '<div class="badge ' + bCls + '">' + info.s + ' ' + info.t + '</div>' +
+              '<div class="time-sm">' + info.tm + '</div>';
+          } else {
+            body =
+              '<div class="turn-lg">' + info.s + '</div>' +
+              '<div class="badge ' + bCls + '">' + info.t + '</div>' +
+              '<div class="time-sm">' + info.tm + '</div>';
+          }
+        }
+
+        cells.push(
+          '<button type="button" class="day-cell ' + selCls + '" onclick="state.selectedDay=' + d + ';renderCalendar()">' +
+          '<div class="day-num"><span class="' + numCls + '">' + d + '</span>' + (showBell ? BELL_SVG : '') + '</div>' +
+          body +
+          '</button>'
+        );
+      }
+
+      grid.innerHTML = cells.join('');
+    }
+
+    function openSearchSheet(mode) {
+      state.searchMode = mode;
+      const inp = document.getElementById('sheetInput');
+      if (mode === 'worker') {
+        document.getElementById('sheetTitle').textContent = '근무자';
+        document.getElementById('sheetSub').textContent = '이름을 넣고 고르면 그 사람의 근무표를 봅니다';
+        inp.placeholder = '이름';
+      } else if (mode === 'car') {
+        document.getElementById('sheetTitle').textContent = '차량번호';
+        document.getElementById('sheetSub').textContent = '차량번호 4자리를 입력하세요';
+        inp.placeholder = '예: 8002';
+      } else if (mode === 'route') {
+        document.getElementById('sheetTitle').textContent = '노선';
+        document.getElementById('sheetSub').textContent = '조회할 노선을 고르세요';
+        inp.placeholder = '예: e음11, 88, 9701, 9903';
+      } else {
+        document.getElementById('sheetTitle').textContent = '쉬는 차';
+        document.getElementById('sheetSub').textContent = '예비 대기 및 휴무 인원 목록';
+        inp.placeholder = '이름 또는 번호 검색';
+      }
+      inp.value = '';
+      document.getElementById('searchSheetBg').classList.add('open');
+      renderSearchMatches();
+      setTimeout(function () { inp.focus(); }, 60);
+    }
+
+    function closeSearchSheet() {
+      document.getElementById('searchSheetBg').classList.remove('open');
+    }
+
+    function renderSearchMatches() {
+      const q = (document.getElementById('sheetInput').value || '').trim();
+      const list = document.getElementById('sheetList');
+
+      if (state.searchMode === 'route') {
+        const routes = Object.keys(TIMETABLES);
+        list.innerHTML = routes.filter(function (r) { return !q || r.includes(q); }).map(function (r) {
+          return '<div class="pick-row" onclick="pickDutyItem(\'' + r + ' 노선 조회됨\')"><b>' + r + '</b><span class="muted-val">선택</span></div>';
+        }).join('');
+        return;
+      }
+
+      const matches = SPARE_DRIVERS.filter(function (pair) {
+        return !q || pair[0].includes(q) || pair[1].includes(q);
+      });
+      list.innerHTML = matches.map(function (pair) {
+        return '<div class="pick-row" onclick="pickPerson(\'' + pair[0] + '\',\'' + pair[1] + '\')"><b>' + pair[0] + '</b><span class="muted-val">예비 · ' + pair[1] + '</span></div>';
+      }).join('') || '<div class="muted-val" style="text-align:center;padding:12px;">검색 결과가 없습니다.</div>';
+    }
+
+    function pickPerson(name, car) {
+      document.getElementById('dutyDriverName').textContent = name;
+      document.getElementById('todayStatus').textContent = name + ' (' + car + ') 조회됨';
+      closeSearchSheet();
+      showToast(name + ' 근무표가 선택되었습니다.');
+    }
+
+    function pickDutyItem(text) {
+      document.getElementById('todayStatus').textContent = text;
+      closeSearchSheet();
+    }
+
+    function handleUpload(kind, files) {
+      if (!files || !files.length) return;
+      document.getElementById('todayStatus').textContent = kind + ' ' + files.length + '건 등록됨';
+      document.getElementById('uploadLogText').textContent = kind + ' ' + files.length + '건 등록됨';
+      showToast(kind + ' 파일이 등록되었습니다.');
+    }
+
+    function renderTimetable() {
+      const btns = document.getElementById('routeBtns');
+      btns.innerHTML = Object.keys(TIMETABLES).map(function (r) {
+        return '<button type="button" class="chip-btn ' + (state.route === r ? 'active' : '') + '" onclick="state.route=\'' + r + '\';renderTimetable()">' + r + '</button>';
+      }).join('');
+      const tt = TIMETABLES[state.route];
+      document.getElementById('ttSubtitle').textContent = tt.sub;
+      document.getElementById('ttBody').innerHTML = tt.rows.map(function (row) {
+        return '<tr>' + row.map(function (c) { return '<td>' + c + '</td>'; }).join('') + '</tr>';
+      }).join('');
+    }
+
+    function renderSettings() {
+      document.getElementById('settingsModeTitle').textContent = state.mode === 'spare' ? '예비 기사' : '고정 기사';
+      document.getElementById('settingsRouteChips').innerHTML = SETTINGS_ROUTES.map(function (r) {
+        return '<span class="route-chip-static">' + r + '</span>';
+      }).join('');
+      document.getElementById('pmOrderSelect').value = state.pmOrder;
+      document.getElementById('alarmVolSelect').value = state.alarmVol;
+      document.getElementById('voicePctSelect').value = state.voicePct;
+      document.getElementById('dutyDriverName').textContent = state.driverName;
+      document.getElementById('nameInput').value = state.driverName;
+      renderScales();
+    }
+
+    function renderScales() {
+      const renderGroup = function (id, key, dual) {
+        document.getElementById(id).innerHTML = SCALES.map(function (s, idx) {
+          return '<button type="button" class="scale-btn ' + (state[key] === idx ? 'active' : '') + '" onclick="setScale(\'' + key + '\',' + idx + ')">' +
+            '<span>' + s.label + '</span>' +
+            '<span class="scale-bar ' + (dual ? 'dual' : '') + '"></span>' +
+            '</button>';
+        }).join('');
+      };
+      renderGroup('calScaleGrid', 'calScale', false);
+      renderGroup('slotScaleGrid', 'slotScale', true);
+      document.documentElement.style.setProperty('--cal-alpha', SCALES[state.calScale].alpha);
+      document.documentElement.style.setProperty('--slot-alpha', SCALES[state.slotScale].alpha);
+    }
+
+    function setScale(key, idx) {
+      state[key] = idx;
+      safeSet('bd_' + key, idx);
+      renderScales();
+    }
+
+    function savePref(key, val) {
+      state[key] = val;
+      safeSet('bd_' + key, val);
+    }
+
+    function toggleSwitch(_key, btn) {
+      btn.classList.toggle('on');
+      btn.querySelector('.switch-tag').textContent = btn.classList.contains('on') ? '켬' : '끔';
+    }
+
+    function openModal(id) {
+      if (id === 'modeModal') {
+        state.pendingMode = state.mode;
+        document.getElementById('companyInput').value = state.company;
+        document.getElementById('cardFixed').classList.toggle('active', state.pendingMode === 'fixed');
+        document.getElementById('cardSpare').classList.toggle('active', state.pendingMode === 'spare');
+      }
+      document.getElementById(id).classList.add('open');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    function selectMode(m) {
+      state.pendingMode = m;
+      document.getElementById('cardFixed').classList.toggle('active', m === 'fixed');
+      document.getElementById('cardSpare').classList.toggle('active', m === 'spare');
+    }
+
+    function applyModeModal() {
+      state.mode = state.pendingMode;
+      state.selectedDay = state.mode === 'spare' ? 11 : 13;
+      state.company = (document.getElementById('companyInput').value || '').trim() || '검단버스';
+      safeSet('bd_mode', state.mode);
+      safeSet('bd_company', state.company);
+      closeModal('modeModal');
+      renderSettings();
+      renderCalendar();
+      showToast((state.mode === 'spare' ? '예비 기사' : '고정 기사') + ' 모드가 적용되었습니다.');
+    }
+
+    function saveDriverName() {
+      const val = (document.getElementById('nameInput').value || '').trim() || '조병환';
+      state.driverName = val;
+      safeSet('bd_driverName', val);
+      document.getElementById('dutyDriverName').textContent = val;
+      closeModal('dutyModal');
+      showToast('이름이 "' + val + '"(으)로 변경되었습니다.');
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+      renderCalendar();
+      renderTimetable();
+      renderSettings();
+    });
+  </script>
+</body>
+</html>
